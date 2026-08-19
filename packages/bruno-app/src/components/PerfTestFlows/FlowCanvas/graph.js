@@ -97,6 +97,7 @@ const buildGraph = ({
   captures = [],
   selectedStepUid = null,
   requestItems = [],
+  collectionPathname = null,
   onStepAdded = null,
   onMoveStep = null
 }) => {
@@ -168,7 +169,7 @@ const buildGraph = ({
         id: addId,
         type: 'perfAddStep',
         position: { x: FIRST_STEP_X + steps.length * STEP_SPACING_X, y: laneY },
-        data: { itemUid, flowUid: flow.uid, stepCount: steps.length, requestItems, onStepAdded },
+        data: { itemUid, flowUid: flow.uid, stepCount: steps.length, requestItems, collectionPathname, onStepAdded },
         draggable: false
       });
       edges.push({

@@ -2,12 +2,13 @@ import React, { memo } from 'react';
 import { useDispatch } from 'react-redux';
 import { Handle, Position } from '@xyflow/react';
 import { uuid } from 'utils/common';
+import { getRelativePathWithinBasePath } from 'utils/common/path';
 import { addStep } from 'providers/ReduxStore/slices/perfTestFlows';
 
 /** The lane's trailing "+" node: picking a request appends it as the flow's next step. */
 const AddStepNode = ({ data }) => {
   const dispatch = useDispatch();
-  const { itemUid, flowUid, requestItems, onStepAdded } = data;
+  const { itemUid, flowUid, requestItems, collectionPathname, onStepAdded } = data;
 
   const handleAddStep = (e) => {
     const stepItemUid = e.target.value;
@@ -20,7 +21,7 @@ const AddStepNode = ({ data }) => {
       uid: stepUid,
       stepItemUid,
       itemName: requestItem.name,
-      itemPathname: requestItem.pathname,
+      itemPathname: getRelativePathWithinBasePath(collectionPathname, requestItem.pathname, true),
       itemType: requestItem.type
     }));
     // A just-added step is the one being configured — same reason the list editor auto-opens it.

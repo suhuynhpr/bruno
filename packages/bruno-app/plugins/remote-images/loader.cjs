@@ -141,13 +141,19 @@ module.exports = function remoteImagesLoader(source) {
 
     const urlToAssetPath = new Map();
     for (const url of urls) {
-      const { cachePath, hash } = await ensureCachedImage(url);
-      const filename = assetFilenameFromHash(hash, url);
-      // emitFile API needs Buffer; read one file at a time after streaming to disk
-      const buffer = await readCachedFile(cachePath);
-      this.emitFile(filename, buffer);
-      urlToAssetPath.set(url, filename);
-      this.addDependency(cachePath);
+      try {
+        const { cachePath, hash } = await ensureCachedImage(url);
+        const filename = assetFilenameFromHash(hash, url);
+        // emitFile API needs Buffer; read one file at a time after streaming to disk
+        const buffer = await readCachedFile(cachePath);
+        this.emitFile(filename, buffer);
+        urlToAssetPath.set(url, filename);
+        this.addDependency(cachePath);
+      } catch (err) {
+        // A network hiccup on one remote image shouldn't fail the whole build;
+        // leave the original URL in place so the browser can still try to load it.
+        this.emitWarning(new Error(`remote-images: skipping ${url} — ${err.message}`));
+      }
     }
 
     callback(null, buildModuleSource(source, urlToAssetPath));

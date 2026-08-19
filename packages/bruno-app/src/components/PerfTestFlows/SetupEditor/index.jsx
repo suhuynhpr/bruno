@@ -3,6 +3,7 @@ import { useDispatch } from 'react-redux';
 import { IconX } from '@tabler/icons';
 import { flattenItems } from 'utils/collections/index';
 import { uuid } from 'utils/common';
+import { getRelativePathWithinBasePath } from 'utils/common/path';
 import {
   addSetupStep,
   removeSetupStep,
@@ -41,7 +42,7 @@ const SetupEditor = ({ itemUid, collection, setup, disabled }) => {
       uid: uuid(),
       stepItemUid,
       itemName: requestItem.name,
-      itemPathname: requestItem.pathname,
+      itemPathname: getRelativePathWithinBasePath(collection.pathname, requestItem.pathname, true),
       itemType: requestItem.type
     }));
     e.target.value = '';

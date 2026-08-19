@@ -187,13 +187,28 @@ const findItemByName = (collection, name) => {
 
 /**
  * A flow step also carries the app's in-memory `itemUid`, which is regenerated every time a
- * collection loads and so means nothing here. `itemPathname` is the reliable reference; the name
- * is a fallback for flows saved before pathnames were recorded, and is ambiguous when two folders
- * hold a request of the same name.
+ * collection loads and so means nothing here. `itemPathname` is the reliable reference — tried
+ * first as-is for flows recorded before it was made collection-relative, then resolved against this
+ * collection's root (see the app's `findStepItem` in bruno-app/src/utils/perfTest/findStepItem.js,
+ * which this mirrors) so a flow recorded on a different machine or directory still resolves. The
+ * name is a last-resort fallback for flows saved before pathnames were recorded, and is ambiguous
+ * when two folders hold a request of the same name.
  */
-const findStepItem = (collection, step) =>
-  (step.itemPathname ? findItemInCollection(collection, step.itemPathname) : null)
-  || findItemByName(collection, step.itemName);
+const findStepItem = (collection, step) => {
+  if (step.itemPathname) {
+    const byPathname = findItemInCollection(collection, step.itemPathname);
+    if (byPathname) return byPathname;
+
+    if (collection?.pathname) {
+      const resolved = path.resolve(collection.pathname, step.itemPathname);
+      if (resolved !== step.itemPathname) {
+        const byResolvedPathname = findItemInCollection(collection, resolved);
+        if (byResolvedPathname) return byResolvedPathname;
+      }
+    }
+  }
+  return findItemByName(collection, step.itemName);
+};
 
 /**
  * This run against a pinned baseline.

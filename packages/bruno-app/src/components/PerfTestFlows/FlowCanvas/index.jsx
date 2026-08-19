@@ -94,10 +94,11 @@ const FlowCanvas = ({ itemUid, collection, flows, config, disabled, isActive, st
         captures,
         selectedStepUid,
         requestItems,
+        collectionPathname: collection.pathname,
         onStepAdded: handleStepAdded,
         onMoveStep: handleMoveStep
       }),
-    [itemUid, flows, config, disabled, isActive, liveByStepUid, captures, selectedStepUid, requestItems, handleStepAdded, handleMoveStep]
+    [itemUid, flows, config, disabled, isActive, liveByStepUid, captures, selectedStepUid, requestItems, collection.pathname, handleStepAdded, handleMoveStep]
   );
 
   const selected = useMemo(() => {

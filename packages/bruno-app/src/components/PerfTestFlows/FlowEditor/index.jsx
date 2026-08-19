@@ -3,6 +3,7 @@ import { useDispatch } from 'react-redux';
 import { IconX, IconChevronRight, IconChevronDown, IconAdjustmentsHorizontal } from '@tabler/icons';
 import { flattenItems } from 'utils/collections/index';
 import { uuid } from 'utils/common';
+import { getRelativePathWithinBasePath } from 'utils/common/path';
 import {
   renameFlow,
   setFlowWeight,
@@ -40,7 +41,7 @@ const FlowEditor = ({ itemUid, collection, flow, disabled }) => {
       uid: stepUid,
       stepItemUid,
       itemName: requestItem.name,
-      itemPathname: requestItem.pathname,
+      itemPathname: getRelativePathWithinBasePath(collection.pathname, requestItem.pathname, true),
       itemType: requestItem.type
     }));
     // A just-added step is the one being configured — opening it saves the click and shows what a
