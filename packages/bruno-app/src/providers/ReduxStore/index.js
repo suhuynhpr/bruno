@@ -8,6 +8,9 @@ import notificationsReducer from './slices/notifications';
 import globalEnvironmentsReducer from './slices/global-environments';
 import logsReducer from './slices/logs';
 import performanceReducer from './slices/performance';
+import perfTestReducer from './slices/perfTest';
+import perfTestFlowsReducer from './slices/perfTestFlows';
+import webrtcLoadTestReducer from './slices/webrtcLoadTest';
 import workspacesReducer from './slices/workspaces';
 import apiSpecReducer from './slices/apiSpec';
 import openapiSyncReducer from './slices/openapi-sync';
@@ -36,6 +39,9 @@ export const store = configureStore({
     globalEnvironments: globalEnvironmentsReducer,
     logs: logsReducer,
     performance: performanceReducer,
+    perfTest: perfTestReducer,
+    perfTestFlows: perfTestFlowsReducer,
+    webrtcLoadTest: webrtcLoadTestReducer,
     workspaces: workspacesReducer,
     apiSpec: apiSpecReducer,
     openapiSync: openapiSyncReducer,

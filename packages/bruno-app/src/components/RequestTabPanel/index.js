@@ -16,6 +16,8 @@ import QueryUrl from 'components/RequestPane/QueryUrl/index';
 import GrpcQueryUrl from 'components/RequestPane/GrpcQueryUrl/index';
 import NetworkError from 'components/ResponsePane/NetworkError';
 import RunnerResults from 'components/RunnerResults';
+import PerfTestFlows from 'components/PerfTestFlows';
+import WebRtcLoadTest from 'components/WebRtcLoadTest';
 import VariablesEditor from 'components/VariablesEditor';
 import CollectionSettings from 'components/CollectionSettings';
 import { DocExplorer } from '@usebruno/graphql-docs';
@@ -632,6 +634,24 @@ const RequestTabPanel = () => {
           <FileEditor item={item} collection={collection} />
         </StyledWrapper>
       </ScopedPersistenceProvider>
+    );
+  }
+
+  // A tool item's editor grows with its content — flows, steps, run history — and has no inner
+  // pane to bound it the way a request's tabs do, so the scroll belongs on this wrapper.
+  if (item.type === 'perf-test-flow') {
+    return (
+      <StyledWrapper className="flex flex-col flex-grow min-h-0 relative overflow-y-auto">
+        <PerfTestFlows item={item} collection={collection} />
+      </StyledWrapper>
+    );
+  }
+
+  if (item.type === 'webrtc-call-test') {
+    return (
+      <StyledWrapper className="flex flex-col flex-grow min-h-0 relative overflow-y-auto">
+        <WebRtcLoadTest item={item} collection={collection} />
+      </StyledWrapper>
     );
   }
 

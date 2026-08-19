@@ -194,6 +194,61 @@ describe('stringifyCollection — client certificates', () => {
   });
 });
 
+describe('stringifyCollection — perf test flows config', () => {
+  const baseRoot = {
+    meta: null,
+    request: { headers: [], auth: { mode: 'none' }, script: { req: null, res: null }, tests: null, vars: { req: [], res: [] } },
+    docs: null
+  } as any;
+
+  it('round-trips flows through the bruno extension', () => {
+    const perfTestFlows = {
+      config: { vus: 10, durationSeconds: 30, rampUpSeconds: 5 },
+      flows: [{ uid: 'f1', name: 'Browse', weightPercent: 100, steps: [] }]
+    };
+
+    const yml = stringifyCollection(baseRoot, { name: 'c', perfTestFlows });
+
+    expect(yml).toMatch(/perfTestFlows/);
+    expect(parseCollection(yml).brunoConfig.perfTestFlows).toEqual(perfTestFlows);
+  });
+
+  it('writes nothing when there are no flows', () => {
+    const yml = stringifyCollection(baseRoot, { name: 'c', perfTestFlows: { config: {}, flows: [] } });
+    expect(yml).not.toMatch(/perfTestFlows/);
+    expect(parseCollection(yml).brunoConfig.perfTestFlows).toBeUndefined();
+  });
+});
+
+describe('stringifyCollection — WebRTC call test config', () => {
+  const baseRoot = {
+    meta: null,
+    request: { headers: [], auth: { mode: 'none' }, script: { req: null, res: null }, tests: null, vars: { req: [], res: [] } },
+    docs: null
+  } as any;
+
+  it('round-trips an inline call script through the bruno extension', () => {
+    const webrtcLoadTest = {
+      config: { targetConcurrency: 5, rampUpSeconds: 2, callTimeoutMs: 30000, audioDurationSeconds: 5 },
+      callScript: { mode: 'inline', code: 'module.exports = async () => ({});', filePath: '' }
+    };
+
+    const yml = stringifyCollection(baseRoot, { name: 'c', webrtcLoadTest });
+
+    expect(yml).toMatch(/webrtcLoadTest/);
+    expect(parseCollection(yml).brunoConfig.webrtcLoadTest).toEqual(webrtcLoadTest);
+  });
+
+  it('writes nothing when the call script is empty on both mode and file path', () => {
+    const yml = stringifyCollection(baseRoot, {
+      name: 'c',
+      webrtcLoadTest: { config: {}, callScript: { mode: 'inline', code: '  ', filePath: '' } }
+    });
+    expect(yml).not.toMatch(/webrtcLoadTest/);
+    expect(parseCollection(yml).brunoConfig.webrtcLoadTest).toBeUndefined();
+  });
+});
+
 describe('stringifyCollection — writing the collection version', () => {
   const baseRoot = {
     meta: null,

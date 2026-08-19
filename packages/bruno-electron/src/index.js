@@ -51,6 +51,8 @@ const registerAiIpc = require('./ipc/ai');
 const registerAiAutocompleteIpc = require('./ipc/ai/autocomplete');
 const { registerMountIpc } = require('./ipc/mount');
 const { registerSqliteIpc } = require('./ipc/sqlite');
+const registerPerfTestIpc = require('./ipc/perf-test');
+const registerWebRtcLoadTestIpc = require('./ipc/webrtc-load-test');
 const collectionWatcher = require('./app/collection-watcher');
 const WorkspaceWatcher = require('./app/workspace-watcher');
 const ApiSpecWatcher = require('./app/apiSpecsWatcher');
@@ -528,6 +530,8 @@ app.on('ready', async () => {
   registerAiAutocompleteIpc(mainWindow);
   registerMountIpc();
   registerSqliteIpc(mainWindow);
+  registerPerfTestIpc(mainWindow);
+  registerWebRtcLoadTestIpc(mainWindow);
 
   // Internal delegator
   ipcMain.handle('main:cache-clear', async () => {

@@ -12,7 +12,14 @@ const normalizeTabType = (type) => {
 
 const isObject = (value) => value && typeof value === 'object' && !Array.isArray(value);
 
-const REQUEST_TAB_TYPES = new Set(['http-request', 'graphql-request', 'grpc-request', 'ws-request']);
+const REQUEST_TAB_TYPES = new Set([
+  'http-request',
+  'graphql-request',
+  'grpc-request',
+  'ws-request',
+  'perf-test-flow',
+  'webrtc-call-test'
+]);
 const SINGLETON_TAB_TYPES = new Set([
   'variables',
   'collection-runner',

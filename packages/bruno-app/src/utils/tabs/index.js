@@ -8,6 +8,10 @@ export const isItemAFolder = (item) => {
   return !item.hasOwnProperty('request') && item.type === 'folder';
 };
 
+export const isItemAToolItem = (item) => {
+  return ['perf-test-flow', 'webrtc-call-test'].includes(item.type);
+};
+
 export const itemIsOpenedInTabs = (item, tabs) => {
   return find(tabs, (t) => t.uid === item.uid);
 };

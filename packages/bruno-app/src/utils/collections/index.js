@@ -915,6 +915,10 @@ export const isItemAFolder = (item) => {
   return !item.hasOwnProperty('request') && item.type === 'folder';
 };
 
+export const isItemAToolItem = (item) => {
+  return ['perf-test-flow', 'webrtc-call-test'].includes(item.type);
+};
+
 /**
  * Counts the folders and requests in a collection's item tree, recursively at every
  * depth. Used to summarise a collection (e.g. in the Generate Documentation modal).

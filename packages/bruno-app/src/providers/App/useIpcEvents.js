@@ -51,6 +51,16 @@ import { migrationProgressEvent } from 'providers/ReduxStore/slices/collection-m
 import { addLog } from 'providers/ReduxStore/slices/logs';
 import { loadNotifications } from 'providers/ReduxStore/slices/notifications';
 import { updateSystemResources } from 'providers/ReduxStore/slices/performance';
+import { perfTestMetricsReceived, perfTestLogReceived, perfTestRunFinished } from 'providers/ReduxStore/slices/perfTest';
+import {
+  perfTestFlowMetricsReceived,
+  perfTestFlowsLogReceived,
+  perfTestFlowsSampleReceived,
+  perfTestFlowsFailureReceived,
+  perfTestFlowsGlobalMetricsReceived,
+  perfTestFlowsRunFinished
+} from 'providers/ReduxStore/slices/perfTestFlows';
+import { webrtcCallProgressReceived, webrtcTestFinished } from 'providers/ReduxStore/slices/webrtcLoadTest';
 import { apiSpecAddFileEvent, apiSpecChangeFileEvent } from 'providers/ReduxStore/slices/apiSpec';
 
 const useIpcEvents = () => {
@@ -421,10 +431,58 @@ const useIpcEvents = () => {
       dispatch(brunoConfigUpdateEvent(val));
     });
 
+    const removeK6MetricListener = ipcRenderer.on('main:k6-metric', ({ testUid, points }) => {
+      dispatch(perfTestMetricsReceived({ testUid, points }));
+    });
+
+    const removeK6LogListener = ipcRenderer.on('main:k6-log', ({ testUid, line }) => {
+      dispatch(perfTestLogReceived({ testUid, line }));
+    });
+
+    const removeK6DoneListener = ipcRenderer.on('main:k6-done', ({ testUid, cancelled, error, thresholdsFailed, reportPath }) => {
+      dispatch(perfTestRunFinished({ testUid, cancelled, error, thresholdsFailed, reportPath }));
+    });
+
+    const removeK6FlowMetricListener = ipcRenderer.on('main:k6-flow-metric', ({ testUid, flowUid, points }) => {
+      dispatch(perfTestFlowMetricsReceived({ testUid, flowUid, points }));
+    });
+
+    const removeK6FlowGlobalMetricListener = ipcRenderer.on('main:k6-flow-global-metric', ({ testUid, points }) => {
+      dispatch(perfTestFlowsGlobalMetricsReceived({ testUid, points }));
+    });
+
+    const removeK6FlowsLogListener = ipcRenderer.on('main:k6-flows-log', ({ testUid, line }) => {
+      dispatch(perfTestFlowsLogReceived({ testUid, line }));
+    });
+
+    const removeK6FlowsSampleListener = ipcRenderer.on('main:k6-flows-sample', ({ testUid, sample }) => {
+      dispatch(perfTestFlowsSampleReceived({ testUid, sample }));
+    });
+
+    const removeK6FlowsFailureListener = ipcRenderer.on('main:k6-flows-failure', ({ testUid, failure }) => {
+      dispatch(perfTestFlowsFailureReceived({ testUid, failure }));
+    });
+
+    const removeK6FlowsDoneListener = ipcRenderer.on('main:k6-flows-done', ({ testUid, cancelled, error, thresholdsFailed, reportPath }) => {
+      dispatch(perfTestFlowsRunFinished({ testUid, cancelled, error, thresholdsFailed, reportPath }));
+    });
+
+    const removeWebRtcCallProgressListener = ipcRenderer.on('main:webrtc-call-progress', ({ testUid, result }) => {
+      dispatch(webrtcCallProgressReceived({ testUid, result }));
+    });
+
+    const removeWebRtcTestDoneListener = ipcRenderer.on('main:webrtc-load-test-done', ({ testUid, cancelled, error, summary }) => {
+      dispatch(webrtcTestFinished({ testUid, cancelled, error, summary }));
+    });
+
     return () => {
       removeCollectionTreeLoadedListener();
       removeCollectionLoadingStateV2Listener();
       removeBrunoConfigUpdateV2Listener();
+      removeK6LogListener();
+      removeK6FlowsLogListener();
+      removeK6FlowsSampleListener();
+      removeK6FlowsFailureListener();
       removeCollectionTreeUpdateListener();
       removeApiSpecTreeUpdateListener();
       removeOpenCollectionListener();
@@ -463,6 +521,13 @@ const useIpcEvents = () => {
       gitVersionListener();
       removeMockServerStatusListener();
       removeMockServerRequestLogListener();
+      removeK6MetricListener();
+      removeK6DoneListener();
+      removeK6FlowMetricListener();
+      removeK6FlowGlobalMetricListener();
+      removeK6FlowsDoneListener();
+      removeWebRtcCallProgressListener();
+      removeWebRtcTestDoneListener();
       removeMockServerStoreUpdatedListener();
       removeLoadNotificationsListener();
     };

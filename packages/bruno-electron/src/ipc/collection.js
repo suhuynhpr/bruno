@@ -58,7 +58,8 @@ const {
   isBruEnvironmentConfig,
   isCollectionRootBruFile,
   scanForBrunoFiles,
-  withFileLock
+  withFileLock,
+  getToolItemSuffix
 } = require('../utils/filesystem');
 const { getCollectionConfigFile, openCollection, openCollectionsByPathname, registerScratchCollectionPath } = require('../app/collections');
 const { generateUidBasedOnHash, stringifyJson, safeStringifyJSON, safeParseJSON } = require('../utils/common');
@@ -555,6 +556,30 @@ const registerRendererEventHandlers = (mainWindow, watcher) => {
 
       const content = await stringifyRequestViaWorker(request, { format });
       await writeFile(pathname, content);
+    } catch (error) {
+      return Promise.reject(error);
+    }
+  });
+
+  // new tool item (perf-test-flow / webrtc-call-test) — a plain JSON blob, not a request
+  ipcMain.handle('renderer:new-tool-item', async (event, { itemType, name, directoryPathname, defaultContent }) => {
+    try {
+      const suffix = getToolItemSuffix(itemType);
+      if (!suffix) {
+        throw new Error(`Unknown tool item type: ${itemType}`);
+      }
+      if (!validateName(name)) {
+        throw new Error(`${name} is not a valid name`);
+      }
+
+      const pathname = path.join(directoryPathname, `${name}${suffix}`);
+      validatePathIsInsideCollection(pathname);
+
+      if (fs.existsSync(pathname)) {
+        throw new Error(`path: ${pathname} already exists`);
+      }
+
+      await writeFile(pathname, JSON.stringify(defaultContent, null, 2));
     } catch (error) {
       return Promise.reject(error);
     }
@@ -1232,8 +1257,9 @@ const registerRendererEventHandlers = (mainWindow, watcher) => {
         deleteRequestUid(pathname);
 
         fs.unlinkSync(pathname);
-      } else if (type === 'app') {
-        // Standalone app items are single files with no per-line uid mapping.
+      } else if (type === 'app' || getToolItemSuffix(type)) {
+        // Standalone app items and tool items (perf-test-flow / webrtc-call-test) are single
+        // files with no per-line uid mapping.
         if (!fs.existsSync(pathname)) {
           return Promise.reject(new Error('The file does not exist'));
         }

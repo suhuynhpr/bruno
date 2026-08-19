@@ -15,6 +15,11 @@ const config = {
     }
   ],
   files: ['**/*'],
+  // Prebuilt binary packages (e.g. @lydell/node-pty-*) ship a raw .node file with no binding.gyp,
+  // so electron-builder's gyp-based native-module detection misses them and leaves the binary
+  // compressed inside app.asar — where Node cannot dlopen it. Unpacking every .node file, not just
+  // this one package, covers any future prebuilt native dependency the same way.
+  asarUnpack: ['**/*.node'],
   afterSign: 'notarize.js',
   mac: {
     artifactName: '${name}_${version}_${arch}_${os}.${ext}',

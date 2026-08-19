@@ -13,6 +13,7 @@ import Assertions from 'components/RequestPane/Assertions';
 import Script from 'components/RequestPane/Script';
 import Tests from 'components/RequestPane/Tests';
 import Settings from 'components/RequestPane/Settings';
+import PerfTest from 'components/RequestPane/PerfTest';
 import AppCodeEditor from 'components/RequestPane/AppCodeEditor';
 import Documentation from 'components/Documentation/index';
 import DocsAction from 'components/Documentation/DocsAction';
@@ -32,6 +33,7 @@ const TAB_CONFIG = [
   { key: 'script', label: 'Script' },
   { key: 'assert', label: 'Assert' },
   { key: 'tests', label: 'Tests' },
+  { key: 'perfTest', label: 'Perf Test' },
   { key: 'docs', label: 'Docs' },
   { key: 'app', label: 'App' },
   { key: 'settings', label: 'Settings' }
@@ -46,6 +48,7 @@ const TAB_PANELS = {
   assert: Assertions,
   script: Script,
   tests: Tests,
+  perfTest: PerfTest,
   docs: Documentation,
   app: AppCodeEditor,
   settings: Settings

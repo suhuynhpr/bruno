@@ -49,6 +49,16 @@ const parseCollection = (ymlString: string): ParsedCollection => {
       }
     }
 
+    // perf test flows (multi-flow k6 load test config)
+    if (brunoExtension?.perfTestFlows) {
+      brunoConfig.perfTestFlows = brunoExtension.perfTestFlows;
+    }
+
+    // WebRTC call test config
+    if (brunoExtension?.webrtcLoadTest) {
+      brunoConfig.webrtcLoadTest = brunoExtension.webrtcLoadTest;
+    }
+
     // bruno-specific extensions
     const brunoExtensions = oc.extensions?.bruno as any;
     if (Array.isArray(brunoExtensions?.scripts?.additionalContextRoots)) {

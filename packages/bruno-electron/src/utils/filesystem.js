@@ -153,6 +153,29 @@ const hasRequestExtension = (filename, format = null) => {
   return ['bru', 'yml'].some((ext) => filename.toLowerCase().endsWith(`.${ext}`));
 };
 
+// "Tool items" (perf-test-flow, webrtc-call-test) are Bruno-specific dev-tool configs, not
+// requests — they're plain JSON blobs on disk, never routed through the .bru/.yml request
+// grammar. A distinct compound suffix per type keeps them unambiguous from a plain `.json` file
+// a user might otherwise keep in a collection folder.
+const TOOL_ITEM_SUFFIXES = {
+  'perf-test-flow': '.perf-flow.json',
+  'webrtc-call-test': '.webrtc-call.json'
+};
+
+const getToolItemType = (filename) => {
+  if (!filename || typeof filename !== 'string') return null;
+  const lower = filename.toLowerCase();
+  const match = Object.entries(TOOL_ITEM_SUFFIXES).find(([, suffix]) => lower.endsWith(suffix));
+  return match ? match[0] : null;
+};
+
+const getToolItemSuffix = (itemType) => TOOL_ITEM_SUFFIXES[itemType] || null;
+
+const stripToolItemSuffix = (filename) => {
+  const suffix = Object.values(TOOL_ITEM_SUFFIXES).find((s) => filename.toLowerCase().endsWith(s));
+  return suffix ? filename.slice(0, filename.length - suffix.length) : filename;
+};
+
 const createDirectory = async (dir) => {
   if (!dir) {
     throw new Error(`directory: path is null`);
@@ -592,6 +615,9 @@ module.exports = {
   hasJsonExtension,
   hasBruExtension,
   hasRequestExtension,
+  getToolItemType,
+  getToolItemSuffix,
+  stripToolItemSuffix,
   createDirectory,
   browseDirectory,
   browseDirectories,

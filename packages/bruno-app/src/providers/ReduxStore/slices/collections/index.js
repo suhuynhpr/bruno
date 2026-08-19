@@ -24,6 +24,7 @@ import toast from 'react-hot-toast';
 import mime from 'mime-types';
 import path from 'utils/common/path';
 import { getUniqueTagsFromItems } from 'utils/collections/index';
+import { assignToolItemContent } from 'utils/toolItems';
 import { DEFAULT_HTTP_ITEM_SETTINGS } from '@usebruno/common';
 import { getDataTypeFromValue } from '@usebruno/common/utils';
 import * as exampleReducers from './exampleReducers';
@@ -2974,8 +2975,9 @@ export const collectionsSlice = createSlice({
             currentItem.size = file.size;
             currentItem.error = file.error;
             currentItem.isTransient = isTransientFile;
+            assignToolItemContent(currentItem, file.data);
           } else {
-            currentSubItems.push({
+            const newItem = {
               uid: file.data.uid,
               name: file.data.name,
               type: file.data.type,
@@ -2994,7 +2996,9 @@ export const collectionsSlice = createSlice({
               size: file.size,
               error: file.error,
               isTransient: isTransientFile
-            });
+            };
+            assignToolItemContent(newItem, file.data);
+            currentSubItems.push(newItem);
           }
         }
         addDepth(collection.items);
@@ -3119,6 +3123,7 @@ export const collectionsSlice = createSlice({
             item.pathname = file.meta.pathname;
             item.raw = file.data.raw;
             item.size = file.size;
+            assignToolItemContent(item, file.data);
             if (!item.draft || item.draft.raw === file.data.raw) {
               item.draft = null;
             }

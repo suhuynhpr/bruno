@@ -10,7 +10,9 @@ export type ItemType
     | 'js'
     | 'app'
     | 'grpc-request'
-    | 'ws-request';
+    | 'ws-request'
+    | 'perf-test-flow'
+    | 'webrtc-call-test';
 
 export interface HttpItemSettings {
   encodeUrl?: boolean | null;

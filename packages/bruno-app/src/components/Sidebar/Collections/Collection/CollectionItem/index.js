@@ -20,7 +20,9 @@ import {
   IconInfoCircle,
   IconTerminal2,
   IconAppWindow,
-  IconEyeOff
+  IconEyeOff,
+  IconGauge,
+  IconPhoneCall
 } from '@tabler/icons';
 import { useSelector, useDispatch } from 'react-redux';
 import { addTab, focusTab, makeTabPermanent } from 'providers/ReduxStore/slices/tabs';
@@ -32,13 +34,14 @@ import { copyRequest, setFocusedSidebarPath } from 'providers/ReduxStore/slices/
 import NewRequest from 'components/Sidebar/NewRequest';
 import NewFolder from 'components/Sidebar/NewFolder';
 import NewApp from 'components/Sidebar/NewApp';
+import NewToolItem from 'components/Sidebar/NewToolItem';
 import RenameCollectionItem from './RenameCollectionItem';
 import CloneCollectionItem from './CloneCollectionItem';
 import DeleteCollectionItem from './DeleteCollectionItem';
 import IgnoreCollectionItem from './IgnoreCollectionItem';
 import RunCollectionItem from './RunCollectionItem';
 import GenerateCodeItem from './GenerateCodeItem';
-import { isItemARequest, isItemAFolder } from 'utils/tabs';
+import { isItemARequest, isItemAFolder, isItemAToolItem } from 'utils/tabs';
 import { doesRequestMatchSearchText, doesFolderHaveItemsMatchSearchText } from 'utils/collections/search';
 import { getDefaultRequestPaneTab } from 'utils/collections';
 import toast from 'react-hot-toast';
@@ -108,6 +111,7 @@ const CollectionItem = ({ item, collectionUid, collectionPathname, searchText })
   const [newRequestModalOpen, setNewRequestModalOpen] = useState(false);
   const [newFolderModalOpen, setNewFolderModalOpen] = useState(false);
   const [newAppModalOpen, setNewAppModalOpen] = useState(false);
+  const [newToolItemModalOpen, setNewToolItemModalOpen] = useState(null); // null | 'perf-test-flow' | 'webrtc-call-test'
   const [runCollectionModalOpen, setRunCollectionModalOpen] = useState(false);
   const [itemInfoModalOpen, setItemInfoModalOpen] = useState(false);
   const [examplesExpanded, setExamplesExpanded] = useState(false);
@@ -280,7 +284,8 @@ const CollectionItem = ({ item, collectionUid, collectionPathname, searchText })
     setTimeout(scrollToTheActiveTab, 50);
     const isRequest = isItemARequest(item);
     const isApp = item.type === 'app';
-    if (isRequest || isApp) {
+    const isToolItem = item.type === 'perf-test-flow' || item.type === 'webrtc-call-test';
+    if (isRequest || isApp || isToolItem) {
       if (isTabForItemPresent) {
         dispatch(
           focusTab({
@@ -385,24 +390,36 @@ const CollectionItem = ({ item, collectionUid, collectionPathname, searchText })
           leftSection: IconPlayerPlay,
           label: 'Run',
           onClick: () => setRunCollectionModalOpen(true)
+        },
+        {
+          id: 'new-perf-test-flow',
+          leftSection: IconGauge,
+          label: 'New Perf Test Flow',
+          onClick: () => setNewToolItemModalOpen('perf-test-flow')
+        },
+        {
+          id: 'new-webrtc-call-test',
+          leftSection: IconPhoneCall,
+          label: 'New WebRTC Call Test',
+          onClick: () => setNewToolItemModalOpen('webrtc-call-test')
         }
       );
     }
 
-    items.push(
-      {
+    if (!isItemAToolItem(item)) {
+      items.push({
         id: 'clone',
         leftSection: IconCopy,
         label: 'Clone',
         onClick: () => setCloneItemModalOpen(true)
-      },
-      {
-        id: 'copy',
-        leftSection: IconCopy,
-        label: 'Copy',
-        onClick: handleCopyItem
-      }
-    );
+      });
+    }
+    items.push({
+      id: 'copy',
+      leftSection: IconCopy,
+      label: 'Copy',
+      onClick: handleCopyItem
+    });
 
     if (isFolder && hasCopiedItems) {
       items.push({
@@ -413,14 +430,19 @@ const CollectionItem = ({ item, collectionUid, collectionPathname, searchText })
       });
     }
 
-    items.push(
-      {
-        id: 'rename',
-        leftSection: IconEdit,
-        label: 'Rename',
-        onClick: () => setRenameItemModalOpen(true)
-      }
-    );
+    // Tool items (perf-test-flow / webrtc-call-test) have no separate display name from their
+    // filename, and the rename IPC path assumes request-file content (parseRequest) — renaming
+    // is not supported for these yet; delete + recreate instead.
+    if (!isItemAToolItem(item)) {
+      items.push(
+        {
+          id: 'rename',
+          leftSection: IconEdit,
+          label: 'Rename',
+          onClick: () => setRenameItemModalOpen(true)
+        }
+      );
+    }
     if (!isFolder && isItemARequest(item) && !(item.type === 'http-request' || item.type === 'graphql-request')) {
       items.push({
         id: 'run',
@@ -592,8 +614,9 @@ const CollectionItem = ({ item, collectionUid, collectionPathname, searchText })
   const folderItems = sortByNameThenSequence(filter(item.items, (i) => isItemAFolder(i) && !i.isTransient));
   const appItems = sortItemsBySequence(filter(item.items, (i) => i.type === 'app' && !i.isTransient));
   const requestItems = sortItemsBySequence(filter(item.items, (i) => isItemARequest(i) && !i.isTransient));
+  const toolItems = sortItemsBySequence(filter(item.items, (i) => isItemAToolItem(i) && !i.isTransient));
   const showEmptyFolderMessage
-    = isFolder && !hasSearchText && !folderItems?.length && !appItems?.length && !requestItems?.length;
+    = isFolder && !hasSearchText && !folderItems?.length && !appItems?.length && !requestItems?.length && !toolItems?.length;
 
   const emptyFolderMenuItems = createEmptyStateMenuItems({ dispatch, collection, itemUid: item.uid });
 
@@ -681,6 +704,14 @@ const CollectionItem = ({ item, collectionUid, collectionPathname, searchText })
       )}
       {newAppModalOpen && (
         <NewApp item={item} collectionUid={collectionUid} onClose={() => setNewAppModalOpen(false)} />
+      )}
+      {newToolItemModalOpen && (
+        <NewToolItem
+          itemType={newToolItemModalOpen}
+          item={item}
+          collectionUid={collectionUid}
+          onClose={() => setNewToolItemModalOpen(null)}
+        />
       )}
       {runCollectionModalOpen && (
         <RunCollectionItem collectionUid={collectionUid} item={item} onClose={() => setRunCollectionModalOpen(false)} />
@@ -795,6 +826,11 @@ const CollectionItem = ({ item, collectionUid, collectionPathname, searchText })
             : null}
           {requestItems && requestItems.length
             ? requestItems.map((i) => {
+                return <CollectionItem key={i.uid} item={i} collectionUid={collectionUid} collectionPathname={collectionPathname} searchText={searchText} />;
+              })
+            : null}
+          {toolItems && toolItems.length
+            ? toolItems.map((i) => {
                 return <CollectionItem key={i.uid} item={i} collectionUid={collectionUid} collectionPathname={collectionPathname} searchText={searchText} />;
               })
             : null}

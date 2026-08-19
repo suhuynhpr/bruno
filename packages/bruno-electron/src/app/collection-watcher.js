@@ -7,7 +7,9 @@ const {
   isWSLPath,
   normalizeAndResolvePath,
   sizeInMB,
-  getCollectionFormat
+  getCollectionFormat,
+  getToolItemType,
+  stripToolItemSuffix
 } = require('../utils/filesystem');
 const {
   parseEnvironment,
@@ -91,6 +93,17 @@ const isCollectionRootFile = (pathname, collectionPath) => {
   }
 
   return basename === 'collection.bru' || basename === 'opencollection.yml';
+};
+
+/** Reads and JSON-parses a perf-test-flow/webrtc-call-test file into an item-shaped object. */
+const buildToolItemData = (pathname, toolItemType) => {
+  const name = stripToolItemSuffix(path.basename(pathname));
+  try {
+    const content = fs.readFileSync(pathname, 'utf8');
+    return { name, type: toolItemType, ...JSON.parse(content) };
+  } catch (err) {
+    return { name, type: toolItemType, error: err?.message };
+  }
 };
 
 const envHasSecrets = (environment = {}) => {
@@ -323,6 +336,18 @@ const add = async (win, pathname, collectionUid, collectionPath, useWorkerThread
       console.error(err);
       return;
     }
+  }
+
+  const toolItemType = getToolItemType(pathname);
+  if (toolItemType) {
+    const file = {
+      meta: { collectionUid, pathname, name: path.basename(pathname) },
+      data: buildToolItemData(pathname, toolItemType)
+    };
+    stageToCache(collectionPath, pathname, file.data);
+    hydrateRequestWithUuid(file.data, pathname);
+    win.webContents.send('main:collection-tree-updated', 'addFile', file);
+    return;
   }
 
   const format = getCollectionFormat(collectionPath);
@@ -571,6 +596,18 @@ const change = async (win, pathname, collectionUid, collectionPath) => {
     }
   }
 
+  const toolItemType = getToolItemType(pathname);
+  if (toolItemType) {
+    const file = {
+      meta: { collectionUid, pathname, name: path.basename(pathname) },
+      data: buildToolItemData(pathname, toolItemType)
+    };
+    stageToCache(collectionPath, pathname, file.data);
+    hydrateRequestWithUuid(file.data, pathname);
+    win.webContents.send('main:collection-tree-updated', 'change', file);
+    return;
+  }
+
   const format = getCollectionFormat(collectionPath);
   if (hasRequestExtension(pathname, format)) {
     const file = {
@@ -628,6 +665,12 @@ const unlink = (win, pathname, collectionUid, collectionPath) => {
 
     if (isEnvironmentsFolder(pathname, collectionPath)) {
       return unlinkEnvironmentFile(win, pathname, collectionUid);
+    }
+
+    if (getToolItemType(pathname)) {
+      const file = { meta: { collectionUid, pathname, name: path.basename(pathname) } };
+      win.webContents.send('main:collection-tree-updated', 'unlink', file);
+      return;
     }
 
     let format;

@@ -65,6 +65,14 @@ const hasPresets = (brunoConfig: any): boolean => {
     || brunoConfig?.presets?.defaultEnvironment?.length;
 };
 
+const hasPerfTestFlows = (brunoConfig: any): boolean => {
+  return brunoConfig?.perfTestFlows?.flows?.length > 0;
+};
+
+const hasWebrtcLoadTest = (brunoConfig: any): boolean => {
+  return Boolean(brunoConfig?.webrtcLoadTest?.callScript?.code?.trim() || brunoConfig?.webrtcLoadTest?.callScript?.filePath?.trim());
+};
+
 const stringifyCollection = (collectionRoot: any, brunoConfig: any): string => {
   try {
     const oc: OpenCollection = {};
@@ -230,7 +238,7 @@ const stringifyCollection = (collectionRoot: any, brunoConfig: any): string => {
     // extensions
     oc.extensions = {};
 
-    const hasBrunoExtensions = brunoConfig.ignore?.length || hasPresets(brunoConfig);
+    const hasBrunoExtensions = brunoConfig.ignore?.length || hasPresets(brunoConfig) || hasPerfTestFlows(brunoConfig) || hasWebrtcLoadTest(brunoConfig);
 
     if (hasBrunoExtensions) {
       const brunoExtension: any = {};
@@ -259,6 +267,14 @@ const stringifyCollection = (collectionRoot: any, brunoConfig: any): string => {
           presetsExtension.defaultEnvironment = brunoConfig.presets.defaultEnvironment;
         }
         brunoExtension.presets = presetsExtension;
+      }
+
+      if (hasPerfTestFlows(brunoConfig)) {
+        brunoExtension.perfTestFlows = brunoConfig.perfTestFlows;
+      }
+
+      if (hasWebrtcLoadTest(brunoConfig)) {
+        brunoExtension.webrtcLoadTest = brunoConfig.webrtcLoadTest;
       }
 
       oc.extensions.bruno = brunoExtension;

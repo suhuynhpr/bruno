@@ -27,6 +27,7 @@ import {
   flattenItems
 } from 'utils/collections';
 import { uuid, waitForNextTick } from 'utils/common';
+import { TOOL_ITEM_SUFFIXES, getDefaultToolItemContent } from 'utils/toolItems';
 import { cancelNetworkRequest, connectWS, sendGrpcRequest, sendNetworkRequest, sendWsRequest } from 'utils/network/index';
 import { callIpc } from 'utils/common/ipc';
 import brunoClipboard from 'utils/bruno-clipboard';
@@ -902,6 +903,53 @@ export const newFolder = (folderName, directoryName, collectionUid, itemUid) => 
         return reject(new Error('unable to find parent folder'));
       }
     }
+  });
+};
+
+/**
+ * Creates a "tool item" — a perf-test-flow or webrtc-call-test — as its own sidebar item backed
+ * by a plain JSON file (see utils/toolItems), not a request. Mirrors newFolder's parent
+ * resolution, but tool items have no folder-vs-request distinction to dedupe against, so a
+ * same-name collision is caught by the IPC handler refusing to overwrite an existing file.
+ */
+export const newToolItem = ({ itemType, name, collectionUid, itemUid }) => (dispatch, getState) => {
+  const state = getState();
+  const collection = findCollectionByUid(state.collections.collections, collectionUid);
+
+  return new Promise((resolve, reject) => {
+    if (!collection) {
+      return reject(new Error('Collection not found'));
+    }
+
+    const parentItem = itemUid ? findItemInCollection(collection, itemUid) : collection;
+    if (!parentItem) {
+      return reject(new Error('Unable to find parent folder'));
+    }
+
+    const directoryPathname = parentItem.pathname;
+    const trimmedName = trim(name);
+    const { ipcRenderer } = window;
+
+    ipcRenderer
+      .invoke('renderer:new-tool-item', {
+        itemType,
+        name: trimmedName,
+        directoryPathname,
+        defaultContent: getDefaultToolItemContent(itemType)
+      })
+      .then(() => {
+        dispatch(
+          insertTaskIntoQueue({
+            uid: uuid(),
+            type: 'OPEN_REQUEST',
+            collectionUid,
+            itemPathname: path.join(directoryPathname, `${trimmedName}${TOOL_ITEM_SUFFIXES[itemType]}`),
+            preview: false
+          })
+        );
+        resolve();
+      })
+      .catch(reject);
   });
 };
 

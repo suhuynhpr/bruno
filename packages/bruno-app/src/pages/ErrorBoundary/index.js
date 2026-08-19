@@ -12,6 +12,11 @@ class ErrorBoundary extends React.Component {
   componentDidMount() {
     // Add a global error event listener to capture client-side errors
     window.onerror = (message, source, lineno, colno, error) => {
+      // ResizeObserver reports this loop warning as a window error event with no Error object when
+      // observed elements keep resizing within a frame — live-updating layouts (e.g. the perf-test
+      // canvas measuring its nodes) trigger it routinely. The spec treats it as recoverable: the
+      // observer simply delivers on the next frame, so it must not take down the app.
+      if (typeof message === 'string' && message.includes('ResizeObserver loop')) return true;
       this.setState({ hasError: true, error });
     };
   }
