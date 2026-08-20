@@ -131,17 +131,33 @@ const RunDetailModal = ({ run, onClose, onExportReport, onExportJson }) => {
             <h4 className="run-detail-heading">Endpoints</h4>
             <table>
               <thead>
-                <tr><th>Endpoint</th><th>Requests</th><th>p95</th><th>Errors</th><th>Verdict</th></tr>
+                <tr>
+                  <th>Endpoint</th>
+                  <th>Requests</th>
+                  <th>Min ms</th>
+                  <th>Avg ms</th>
+                  <th>p50 ms</th>
+                  <th>p95</th>
+                  <th>p99 ms</th>
+                  <th>Max ms</th>
+                  <th>Errors</th>
+                  <th>Verdict</th>
+                </tr>
               </thead>
               <tbody>
                 {run.endpoints.map((entry) => (
                   <tr key={entry.endpoint} className={entry.breached ? 'is-breach-row' : ''}>
                     <td>{entry.endpoint}</td>
                     <td>{entry.summary?.requestCount ?? '—'}</td>
+                    <td>{formatMs(entry.summary?.minMs)}</td>
+                    <td>{formatMs(entry.summary?.avgMs)}</td>
+                    <td>{formatMs(entry.summary?.p50Ms)}</td>
                     <td>
                       {formatMs(entry.summary?.p95Ms)}
                       {Number.isFinite(entry.limits?.p95Ms) && <span className="run-detail-limit"> / {Math.round(entry.limits.p95Ms)} ms</span>}
                     </td>
+                    <td>{formatMs(entry.summary?.p99Ms)}</td>
+                    <td>{formatMs(entry.summary?.maxMs)}</td>
                     <td>{formatPercent(entry.summary?.errorRate)}</td>
                     <td>{entry.breached ? 'breached' : 'ok'}</td>
                   </tr>
